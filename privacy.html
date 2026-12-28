@@ -25,7 +25,7 @@
 <ul>
 <li>不登入也能查價。</li>
 <li>登入後，我們儲存登入識別碼、電子郵件、「想買」與「已買」清單，以及登入工作階段。</li>
-<li>「追蹤」清單與目標價只留在你的裝置，不會上傳。</li>
+<li>「追蹤」清單與目標價存在你的裝置。只有在你登入並開啟推播通知時，我們才會把傳送提醒所需的遊戲與目標價傳到伺服器。</li>
 <li>我們不販售你的資料，目前也沒有廣告、追蹤或分析 SDK。</li>
 </ul>
 </div>
@@ -34,6 +34,7 @@
 <li><strong>Apple 或 Google 登入</strong>：我們儲存 Apple 或 Google 提供的使用者識別碼與電子郵件。使用 Apple 登入時可以選擇隱藏電子郵件，這時我們收到的是轉寄地址。</li>
 <li>Google 的登入憑證可能包含姓名與大頭照，但我們不使用也不儲存。我們不會取得你的 Apple 或 Google 密碼。</li>
 <li><strong>電子郵件驗證碼登入</strong>（只在網站提供，啟用時才適用）：我們儲存你輸入的電子郵件。驗證碼與你的 IP 位址只以雜湊值儲存，用來核對驗證碼與防止濫用。這些紀錄在驗證碼過期約一天後，由每日排程清除。</li>
+<li><strong>Apple 授權憑證</strong>：在 App 使用 Apple 登入時，我們會以加密方式（AES-GCM）保存 Apple 提供的授權憑證（refresh token），只用於刪除帳號時撤銷 Apple 登入授權。</li>
 <li><strong>帳號資料</strong>：我們產生的帳號編號、登入方式與建立時間。</li>
 <li><strong>工作階段</strong>：登入後會產生一組登入憑證（session token），效期 30 天。資料庫只儲存它的雜湊值與到期時間。</li>
 </ul>
@@ -43,24 +44,34 @@
 <p>你可以回報某張虛擬卡能否在某區付款，不需要登入。我們會儲存地區、卡片名稱、結果、選填的備註、回報時間，以及隨機裝置編號的雜湊值。這個編號由 App 或網站隨機產生，只用來限制回報次數，不會與你的帳號連結。卡片名稱、成功與失敗次數及最近回報時間會公開顯示。請勿填寫卡號或個人資料。</p>
 <h3>存在你裝置上的資料</h3>
 <ul>
-<li><strong>App</strong>：登入憑證與帳號資料（帳號編號、登入方式、電子郵件、建立時間）存在 iOS 鑰匙圈。「想買」、「已買」、「追蹤」清單、目標價、尚未同步的變更、顯示幣別與隨機裝置編號存在 App 的本機空間，主畫面小工具也會讀取「想買」清單。</li>
+<li><strong>App</strong>：登入憑證與帳號資料（帳號編號、登入方式、電子郵件、建立時間）存在 iOS 鑰匙圈。「想買」、「已買」、「追蹤」清單、目標價、尚未同步的變更、顯示幣別、遊戲語言設定、Pixdip Pro 訂閱狀態與隨機裝置編號存在 App 的本機空間，主畫面小工具也會讀取「想買」清單。</li>
 <li><strong>網站</strong>：登入憑證與帳號資料、遊戲資料快取與隨機裝置編號存在瀏覽器的本機儲存空間。語言、幣別與深淺色設定存在 Cookie。這些 Cookie 不用於追蹤。</li>
-<li>登出時會清除裝置上的登入憑證；App 也會移除裝置上的「想買」與「已買」清單。</li>
+<li>登出時會清除裝置上的登入憑證；App 也會移除裝置上的「想買」與「已買」清單，並請伺服器刪除這台裝置的推播權杖與提醒資料。</li>
 </ul>
 <h3>價格提醒</h3>
-<p>目標價只存在你的裝置，達標狀態顯示在 App 內。目前沒有推播通知，我們也不蒐集推播用的裝置代碼。你啟動的特價倒數（即時動態）由裝置本機顯示。</p>
+<p>目標價存在你的裝置，App 內會顯示是否已達標。</p>
+<ul>
+<li><strong>推播通知</strong>：你可以選擇開啟推播通知，在遊戲達到目標價時收到提醒。推播提醒需要登入；未登入時，App 不會上傳推播資料。</li>
+<li><strong>伺服器保存的資料</strong>：登入並開啟推播通知後，我們會保存這台裝置的推播權杖、通知使用的語言、你設定的目標價（遊戲編號、適用地區與目標價），以及哪些提醒已經傳送過，以避免重複通知。這些資料會與你的帳號關聯，只用於傳送目標價提醒。</li>
+<li>通知透過 Apple 推播通知服務（APNs）傳送，Apple 會處理傳送通知所需的資料，包括推播權杖與通知內容（例如遊戲名稱、地區與價格）。我們不會把推播資料用於廣告或追蹤。</li>
+<li><strong>關閉通知</strong>：你可以隨時在裝置的「設定」›「通知」›「Pixdip」關閉通知。之後在登入狀態下開啟 App 時，App 會請伺服器刪除這台裝置的推播權杖與提醒資料。你也可以在 App 內移除個別目標價。</li>
+<li><strong>登出</strong>：登出時，App 會先請伺服器刪除這台裝置的推播權杖與提醒資料。若當時無法連線，資料可能仍留在伺服器上；你可以在連線後重新登入再登出，或來信要求我們刪除。</li>
+<li>你啟動的特價倒數（即時動態）由裝置本機顯示。</li>
+</ul>
+<h3>Pixdip Pro 訂閱</h3>
+<p>Pixdip Pro 的付款由 Apple 透過 App 內購買處理。Apple 會提供訂閱商品、交易狀態、試用與到期時間，App 用這些資料確認是否開通 Pro 功能及恢復購買。我們不會取得你的信用卡號碼或其他付款資料。訂閱與退款也適用 Apple 的隱私權政策。</p>
 <h3>連線與系統紀錄</h3>
 <p>使用服務時，伺服器與網路服務商會處理必要的連線資料，例如 IP 位址、請求網址（可能包含搜尋字詞）與時間，用於提供服務、排除問題與維護安全。</p>
 <h3>資料用途</h3>
-<p>我們只把資料用於登入與辨識帳號、同步清單、顯示虛擬卡回報統計、防止濫用、維護服務，以及回覆你的來信。來自 Google 的使用者資料只用於登入與帳號功能，不會用於廣告，也不會出售。</p>
+<p>我們只把資料用於登入與辨識帳號、同步清單、傳送你開啟的推播通知、提供與恢復 Pixdip Pro 訂閱、顯示虛擬卡回報統計、防止濫用、維護服務，以及回覆你的來信。來自 Google 的使用者資料只用於登入與帳號功能，不會用於廣告，也不會出售。</p>
 <h3>儲存地點與第三方</h3>
 <ul>
 <li><strong>Cloudflare</strong>：後端程式與資料庫（Cloudflare Workers 與 D1）在 Cloudflare 上運作，資料可能在你所在國家以外處理。</li>
-<li><strong>Apple、Google</strong>：在你選擇以其帳號登入時處理登入。網站會在你開啟登入視窗時載入 Apple 或 Google 的登入程式。</li>
+<li><strong>Apple、Google</strong>：在你選擇以其帳號登入時處理登入。Apple 也負責處理 Pixdip Pro 訂閱付款及傳送推播通知。網站會在你開啟登入視窗時載入 Apple 或 Google 的登入程式。</li>
 <li><strong>Resend</strong>：啟用電子郵件驗證碼登入時，用來寄送驗證碼，會收到你的電子郵件與信件內容。</li>
 <li><strong>任天堂的圖片伺服器</strong>：App 會直接從該處載入遊戲封面，因此對方會收到你的 IP 位址等連線資料。網站則由我們的伺服器代為載入。</li>
 <li><strong>網站代管服務</strong>：Pixdip 網站與本說明網站（GitHub Pages）的代管商，可能會處理 IP 位址等連線紀錄。</li>
-<li><strong>外部商店</strong>：點數卡區塊可能有連到外部商店的連結，例如 Eneba、Play-Asia、Amazon。點擊後適用該商店的隱私權政策。我們不會把你的帳號資料交給這些商店。</li>
+<li><strong>外部商店</strong>：點數卡區塊可能有連到外部商店的連結，例如 Eneba、Kinguin、Amazon。點擊後適用該商店的隱私權政策。我們不會把你的帳號資料交給這些商店。</li>
 </ul>
 <p>除上述情況或法律要求外，我們不會把你的個人資料提供給他人。</p>
 <h3>廣告與聯盟連結</h3>
@@ -70,10 +81,13 @@
 <li>帳號資料與雲端清單會保存到你刪除帳號為止。過期的工作階段會在之後有人登入時由系統清除。</li>
 <li><strong>自行刪除</strong>：在 App 的帳號頁，或網站的帳號選單，選擇「刪除帳號」。</li>
 <li><strong>來信刪除</strong>：寄信到 <a href="mailto:joe760619@icloud.com">joe760619@icloud.com</a>。我們可能需要先確認帳號屬於你。</li>
-<li>刪除後，帳號、電子郵件、雲端清單、所有工作階段，以及該電子郵件的驗證碼紀錄會立即從資料庫刪除，無法復原。資料庫服務的還原備份可能會再保留一段有限的時間。</li>
+<li>刪除後，帳號、電子郵件、雲端清單、所有工作階段、Apple 授權憑證、該帳號所有裝置的推播權杖與提醒資料，以及該電子郵件的驗證碼紀錄會立即從資料庫刪除，無法復原。資料庫服務的還原備份可能會再保留一段有限的時間。</li>
+<li>推播權杖與提醒資料會保存到你登出、關閉通知後再次開啟 App，或刪除帳號為止。Apple 回報推播權杖已失效時，我們也會刪除。</li>
 <li>虛擬卡回報保存一年，超過一年會自動刪除。回報未與帳號連結，因此刪除帳號不會影響這些回報。</li>
 <li>「追蹤」清單與目標價留在裝置上，可在 App 內移除，或刪除 App 來清除。</li>
-<li>刪除 Pixdip 帳號不會自動撤銷 Apple 或 Google 端的授權，你可以在 Apple 帳號或 Google 帳號的設定中移除 Pixdip。</li>
+<li><strong>撤銷 Apple 登入授權</strong>：刪除使用 Apple 登入的 Pixdip 帳號時，我們會向 Apple 撤銷你授予 Pixdip 的登入授權，過程中可能請你再次向 Apple 確認。若因網路或其他原因未能撤銷，或你選擇略過確認，帳號仍會刪除；你可以到裝置「設定」中的 Apple 帳號，在「使用 Apple 登入」裡移除 Pixdip。</li>
+<li><strong>Google 授權</strong>：刪除 Pixdip 帳號不會自動移除 Google 端的連結，你可以在 Google 帳號的設定中移除 Pixdip。</li>
+<li>刪除 Pixdip 帳號不會取消 Pixdip Pro 訂閱。請另外到 Apple 帳號的「訂閱項目」取消訂閱。</li>
 </ul>
 <h3>你的選擇</h3>
 <p>你可以來信要求查詢、更正或刪除你的個人資料。</p>
@@ -94,7 +108,7 @@
 <ul>
 <li>You can check prices without signing in.</li>
 <li>If you sign in, we store your sign-in identifier, email address, Wishlist and Purchased lists, and sign-in sessions.</li>
-<li>Your Tracked list and target prices stay on your device and are not uploaded.</li>
+<li>Your Tracked list and target prices are stored on your device. Only if you sign in and turn on push notifications do we send the games and target prices needed for those alerts to our server.</li>
 <li>We do not sell your data, and there are currently no advertising, tracking or analytics SDKs.</li>
 </ul>
 </div>
@@ -103,6 +117,7 @@
 <li><strong>Sign in with Apple or Google:</strong> we store the user identifier and email address that Apple or Google provides. With Apple you can hide your email, in which case we receive a relay address.</li>
 <li>Google’s sign-in token may contain your name and profile picture, but we do not use or store them. We never receive your Apple or Google password.</li>
 <li><strong>Email code sign-in</strong> (website only, applies only when enabled): we store the email address you enter. The code and your IP address are stored only as hashes, to check the code and prevent abuse. A daily job removes these records about one day after the code expires.</li>
+<li><strong>Apple authorization token:</strong> when you sign in with Apple in the app, we store an authorization token (refresh token) provided by Apple in encrypted form (AES-GCM), only to revoke Sign in with Apple when you delete your account.</li>
 <li><strong>Account details:</strong> an account ID we generate, your sign-in method and the creation time.</li>
 <li><strong>Sessions:</strong> signing in creates a session token that is valid for 30 days. Our database stores only its hash and expiry time.</li>
 </ul>
@@ -112,24 +127,34 @@
 <p>You can report whether a virtual card worked in a region without signing in. We store the region, card name, result, optional note, time of the report and a hash of a random device ID. The app or website generates this ID at random. It is used only to limit how often reports can be sent and is not linked to your account. Card names, success and failure counts and the time of the latest report are shown publicly. Do not enter card numbers or personal information.</p>
 <h3>Data stored on your device</h3>
 <ul>
-<li><strong>App:</strong> your session token and account details (account ID, sign-in method, email, creation time) are kept in the iOS Keychain. Your Wishlist, Purchased and Tracked lists, target prices, changes not yet synced, display currency and random device ID are kept in the app’s local storage. The Home Screen widget also reads your Wishlist.</li>
+<li><strong>App:</strong> your session token and account details (account ID, sign-in method, email, creation time) are kept in the iOS Keychain. Your Wishlist, Purchased and Tracked lists, target prices, changes not yet synced, display currency, game language settings, Pixdip Pro subscription status and random device ID are kept in the app’s local storage. The Home Screen widget also reads your Wishlist.</li>
 <li><strong>Website:</strong> your session token and account details, a cache of game information and the random device ID are kept in your browser’s local storage. Language, currency and light/dark settings are kept in cookies. These cookies are not used for tracking.</li>
-<li>Signing out clears the session token from the device. The app also removes the Wishlist and Purchased lists from the device.</li>
+<li>Signing out clears the session token from the device. The app also removes the Wishlist and Purchased lists from the device and asks our server to delete this device’s push token and alert data.</li>
 </ul>
 <h3>Price alerts</h3>
-<p>Target prices are stored only on your device, and the app shows whether they have been reached. There are currently no push notifications, and we do not collect push device tokens. Sale countdowns you start (Live Activities) are displayed locally by your device.</p>
+<p>Target prices are stored on your device, and the app shows whether they have been reached.</p>
+<ul>
+<li><strong>Push notifications:</strong> you can choose to turn on push notifications to hear when a game reaches your target price. Push alerts require you to be signed in; the app does not upload push notification data while you are signed out.</li>
+<li><strong>Data kept on our server:</strong> once you are signed in and have turned on push notifications, we store this device’s push token, the language used for notifications, the target prices you set (game ID, applicable region and target price), and which alerts have already been sent, so that you are not notified twice. This data is linked to your account and used only to send target-price alerts.</li>
+<li>Notifications are delivered through the Apple Push Notification service (APNs), and Apple processes the data needed to deliver them, including the push token and the content of the notification (such as the game’s name, region and price). We do not use push notification data for advertising or tracking.</li>
+<li><strong>Turning notifications off:</strong> you can turn off notifications at any time in your device’s Settings › Notifications › Pixdip. The next time you open the app while signed in, it asks our server to delete this device’s push token and alert data. You can also remove individual target prices in the app.</li>
+<li><strong>Signing out:</strong> when you sign out, the app first asks our server to delete this device’s push token and alert data. If there is no connection at that moment, the data may remain on the server. You can sign in and out again once you are online, or email us to have it deleted.</li>
+<li>Sale countdowns you start (Live Activities) are displayed locally by your device.</li>
+</ul>
+<h3>Pixdip Pro subscription</h3>
+<p>Apple processes payments for Pixdip Pro through In-App Purchase. Apple provides the subscription product, transaction status, trial and expiry information, which the app uses to unlock Pro features and restore purchases. We do not receive your card number or other payment details. Apple’s privacy policy also applies to subscriptions and refunds.</p>
 <h3>Connection data and logs</h3>
 <p>When you use the service, our server and network providers process necessary connection data, such as your IP address, the requested address (which may include search terms) and the time, to provide the service, fix problems and keep it secure.</p>
 <h3>How we use data</h3>
-<p>We use data only to sign you in and recognize your account, sync your lists, show virtual card report statistics, prevent abuse, maintain the service and reply to your messages. User data received from Google is used only for sign-in and account features. It is not used for advertising and is not sold.</p>
+<p>We use data only to sign you in and recognize your account, sync your lists, send the push notifications you turn on, provide and restore Pixdip Pro subscriptions, show virtual card report statistics, prevent abuse, maintain the service and reply to your messages. User data received from Google is used only for sign-in and account features. It is not used for advertising and is not sold.</p>
 <h3>Where data is stored, and third parties</h3>
 <ul>
 <li><strong>Cloudflare:</strong> our backend and database run on Cloudflare (Workers and D1). Data may be processed outside your country.</li>
-<li><strong>Apple and Google:</strong> handle sign-in when you choose to use their accounts. The website loads Apple’s or Google’s sign-in script when you open the sign-in window.</li>
+<li><strong>Apple and Google:</strong> handle sign-in when you choose to use their accounts. Apple also processes Pixdip Pro subscription payments and delivers push notifications. The website loads Apple’s or Google’s sign-in script when you open the sign-in window.</li>
 <li><strong>Resend:</strong> when email code sign-in is enabled, sends the codes and receives your email address and the message content.</li>
 <li><strong>Nintendo’s image servers:</strong> the app loads game covers directly from them, so they receive connection data such as your IP address. On the website, our server loads the covers for you.</li>
 <li><strong>Website hosting:</strong> the hosts of the Pixdip website and of this information site (GitHub Pages) may process connection logs such as IP addresses.</li>
-<li><strong>External shops:</strong> the gift card section may link to external shops such as Eneba, Play-Asia and Amazon. Their own privacy policies apply once you follow a link. We do not give them your account data.</li>
+<li><strong>External shops:</strong> the gift card section may link to external shops such as Eneba, Kinguin and Amazon. Their own privacy policies apply once you follow a link. We do not give them your account data.</li>
 </ul>
 <p>Apart from the cases above, or where the law requires it, we do not share your personal data.</p>
 <h3>Advertising and affiliate links</h3>
@@ -139,10 +164,13 @@
 <li>Account data and synced lists are kept until you delete your account. Expired sessions are removed by the system when someone later signs in.</li>
 <li><strong>Delete it yourself:</strong> choose “Delete Account” on the app’s account page or in the website’s account menu.</li>
 <li><strong>Ask by email:</strong> write to <a href="mailto:joe760619@icloud.com">joe760619@icloud.com</a>. We may need to confirm that the account is yours.</li>
-<li>Your account, email address, synced lists, all sessions and any code records for that email are deleted from the database immediately and cannot be recovered. The database service’s recovery backups may remain for a limited time.</li>
+<li>Your account, email address, synced lists, all sessions, Apple authorization token, the push tokens and alert data of all devices on the account, and any code records for that email are deleted from the database immediately and cannot be recovered. The database service’s recovery backups may remain for a limited time.</li>
+<li>Push tokens and alert data are kept until you sign out, open the app again after turning notifications off, or delete your account. We also delete them when Apple reports that a push token is no longer valid.</li>
 <li>Virtual card reports are kept for one year and are automatically deleted after one year. Reports are not linked to accounts, so deleting your account does not affect them.</li>
 <li>Your Tracked list and target prices remain on your device. Remove them in the app, or delete the app to clear them.</li>
-<li>Deleting your Pixdip account does not automatically revoke access on Apple’s or Google’s side. You can remove Pixdip in your Apple Account or Google Account settings.</li>
+<li><strong>Revoking Sign in with Apple:</strong> when you delete a Pixdip account that uses Sign in with Apple, we ask Apple to revoke the authorization you gave Pixdip. You may be asked to confirm with Apple again. If revocation fails because of a network or other problem, or if you skip the confirmation, your account is still deleted. You can remove Pixdip in Sign in with Apple under your Apple Account in your device’s Settings.</li>
+<li><strong>Google access:</strong> deleting your Pixdip account does not automatically remove the connection on Google’s side. You can remove Pixdip in your Google Account settings.</li>
+<li>Deleting your Pixdip account does not cancel a Pixdip Pro subscription. Cancel it separately under Subscriptions in your Apple Account.</li>
 </ul>
 <h3>Your choices</h3>
 <p>You can email us to ask for access to, correction of or deletion of your personal data.</p>
@@ -163,7 +191,7 @@
 <ul>
 <li>価格はログインしなくても確認できます。</li>
 <li>ログインすると、ログイン識別子、メールアドレス、「欲しい」と「購入済み」のリスト、ログインセッションを保存します。</li>
-<li>「追跡中」のリストと目標価格は端末内にのみ保存され、送信されません。</li>
+<li>「追跡中」のリストと目標価格は端末に保存されます。ログインしてプッシュ通知をオンにした場合に限り、通知に必要なゲームと目標価格をサーバーに送信します。</li>
 <li>データを販売することはありません。現在、広告・トラッキング・分析用の SDK は使用していません。</li>
 </ul>
 </div>
@@ -172,6 +200,7 @@
 <li><strong>Apple または Google でのログイン</strong>：Apple または Google が提供するユーザー識別子とメールアドレスを保存します。Apple ではメールアドレスを非公開にでき、その場合は転送用アドレスを受け取ります。</li>
 <li>Google のログイントークンには氏名やプロフィール写真が含まれることがありますが、使用も保存もしません。Apple や Google のパスワードを受け取ることはありません。</li>
 <li><strong>メール認証コードでのログイン</strong>（ウェブサイトのみ。有効な場合に限り適用）：入力されたメールアドレスを保存します。認証コードと IP アドレスはハッシュ値としてのみ保存し、コードの確認と不正利用の防止に使用します。これらの記録は、コードの期限切れから約 1 日後に毎日の処理で削除されます。</li>
+<li><strong>Apple の認証トークン</strong>：アプリで Apple を使ってログインすると、Apple が提供する認証トークン（リフレッシュトークン）を暗号化（AES-GCM）して保存します。アカウント削除時に Apple でのログインの許可を取り消すためにのみ使用します。</li>
 <li><strong>アカウント情報</strong>：当方が生成するアカウント ID、ログイン方法、作成日時。</li>
 <li><strong>セッション</strong>：ログインすると、30 日間有効なセッショントークンが発行されます。データベースにはそのハッシュ値と有効期限のみを保存します。</li>
 </ul>
@@ -181,24 +210,34 @@
 <p>バーチャルカードが特定の地域で使えたかどうかを、ログインせずに報告できます。地域、カード名、結果、任意のメモ、報告日時、ランダムな端末 ID のハッシュ値を保存します。この ID はアプリまたはウェブサイトがランダムに生成し、報告回数の制限にのみ使用され、アカウントとは紐づきません。カード名、成功・失敗の件数、最新の報告日時は公開されます。カード番号や個人情報は入力しないでください。</p>
 <h3>端末に保存されるデータ</h3>
 <ul>
-<li><strong>アプリ</strong>：セッショントークンとアカウント情報（アカウント ID、ログイン方法、メールアドレス、作成日時）は iOS のキーチェーンに保存されます。「欲しい」「購入済み」「追跡中」のリスト、目標価格、未同期の変更、表示通貨、ランダムな端末 ID はアプリのローカル領域に保存されます。ホーム画面のウィジェットも「欲しい」リストを読み取ります。</li>
+<li><strong>アプリ</strong>：セッショントークンとアカウント情報（アカウント ID、ログイン方法、メールアドレス、作成日時）は iOS のキーチェーンに保存されます。「欲しい」「購入済み」「追跡中」のリスト、目標価格、未同期の変更、表示通貨、ゲームの言語設定、Pixdip Pro の登録状況、ランダムな端末 ID はアプリのローカル領域に保存されます。ホーム画面のウィジェットも「欲しい」リストを読み取ります。</li>
 <li><strong>ウェブサイト</strong>：セッショントークンとアカウント情報、ゲーム情報のキャッシュ、ランダムな端末 ID はブラウザのローカルストレージに保存されます。言語、通貨、ライト／ダークの設定は Cookie に保存されます。これらの Cookie はトラッキングには使用しません。</li>
-<li>ログアウトすると、端末のセッショントークンが削除されます。アプリでは「欲しい」と「購入済み」のリストも端末から削除されます。</li>
+<li>ログアウトすると、端末のセッショントークンが削除されます。アプリでは「欲しい」と「購入済み」のリストも端末から削除され、この端末のプッシュトークンと通知データの削除をサーバーに依頼します。</li>
 </ul>
 <h3>価格アラート</h3>
-<p>目標価格は端末内にのみ保存され、到達したかどうかはアプリ内に表示されます。現在プッシュ通知はなく、プッシュ通知用のデバイストークンも収集していません。ユーザーが開始したセールのカウントダウン（ライブアクティビティ）は端末上で表示されます。</p>
+<p>目標価格は端末に保存され、到達したかどうかはアプリ内に表示されます。</p>
+<ul>
+<li><strong>プッシュ通知</strong>：プッシュ通知をオンにすると、ゲームが目標価格に到達したときに通知を受け取れます。プッシュ通知の利用にはログインが必要です。ログインしていない間、アプリがプッシュ通知用のデータを送信することはありません。</li>
+<li><strong>サーバーに保存するデータ</strong>：ログインしてプッシュ通知をオンにすると、この端末のプッシュトークン、通知に使用する言語、設定した目標価格（ゲームの ID、対象地域、目標価格）、および重複した通知を防ぐための送信済み通知の記録を保存します。これらのデータはアカウントに紐づけられ、目標価格の通知の送信にのみ使用します。</li>
+<li>通知は Apple プッシュ通知サービス（APNs）を通じて送信され、Apple は送信に必要なデータ（プッシュトークンと、ゲーム名・地域・価格などの通知内容を含む）を処理します。プッシュ通知用のデータを広告やトラッキングに使用することはありません。</li>
+<li><strong>通知をオフにする</strong>：端末の「設定」›「通知」›「Pixdip」でいつでも通知をオフにできます。その後、ログインした状態でアプリを開くと、アプリがこの端末のプッシュトークンと通知データの削除をサーバーに依頼します。アプリ内で目標価格を個別に解除することもできます。</li>
+<li><strong>ログアウト</strong>：ログアウト時、アプリはまずこの端末のプッシュトークンと通知データの削除をサーバーに依頼します。その時点で接続できない場合、データがサーバーに残ることがあります。接続できる状態でもう一度ログインしてからログアウトするか、メールで削除をご依頼ください。</li>
+<li>ユーザーが開始したセールのカウントダウン（ライブアクティビティ）は端末上で表示されます。</li>
+</ul>
+<h3>Pixdip Pro のサブスクリプション</h3>
+<p>Pixdip Pro の支払いは、アプリ内課金を通じて Apple が処理します。Apple はサブスクリプションの商品、取引状況、無料トライアルと有効期限の情報を提供し、アプリはこれらを Pro 機能の有効化と購入の復元に使用します。クレジットカード番号などの支払い情報を当方が受け取ることはありません。サブスクリプションと返金には Apple のプライバシーポリシーも適用されます。</p>
 <h3>接続データとログ</h3>
 <p>サービスの利用時、サーバーおよびネットワーク事業者は、IP アドレス、リクエスト先の URL（検索語を含む場合があります）、日時などの必要な接続データを、サービスの提供、不具合の修正、安全性の維持のために処理します。</p>
 <h3>利用目的</h3>
-<p>データは、ログインとアカウントの識別、リストの同期、バーチャルカードの報告の集計表示、不正利用の防止、サービスの維持、お問い合わせへの返信にのみ使用します。Google から受け取ったユーザーデータは、ログインとアカウント機能にのみ使用し、広告に使用したり販売したりすることはありません。</p>
+<p>データは、ログインとアカウントの識別、リストの同期、オンにされたプッシュ通知の送信、Pixdip Pro のサブスクリプションの提供と復元、バーチャルカードの報告の集計表示、不正利用の防止、サービスの維持、お問い合わせへの返信にのみ使用します。Google から受け取ったユーザーデータは、ログインとアカウント機能にのみ使用し、広告に使用したり販売したりすることはありません。</p>
 <h3>保存場所と第三者</h3>
 <ul>
 <li><strong>Cloudflare</strong>：バックエンドとデータベースは Cloudflare（Workers および D1）で動作しています。データはお住まいの国の外で処理されることがあります。</li>
-<li><strong>Apple、Google</strong>：各社のアカウントでのログインを選んだ場合に、ログインを処理します。ウェブサイトでは、ログイン画面を開いたときに Apple または Google のログイン用スクリプトを読み込みます。</li>
+<li><strong>Apple、Google</strong>：各社のアカウントでのログインを選んだ場合に、ログインを処理します。Apple は Pixdip Pro のサブスクリプションの支払い処理とプッシュ通知の配信も行います。ウェブサイトでは、ログイン画面を開いたときに Apple または Google のログイン用スクリプトを読み込みます。</li>
 <li><strong>Resend</strong>：メール認証コードでのログインが有効な場合に、コードの送信に使用し、メールアドレスとメールの内容を受け取ります。</li>
 <li><strong>任天堂の画像サーバー</strong>：アプリはゲームの画像を直接読み込むため、IP アドレスなどの接続データが送信されます。ウェブサイトでは当方のサーバーが代わりに読み込みます。</li>
 <li><strong>ウェブサイトのホスティング</strong>：Pixdip のウェブサイトおよび本案内サイト（GitHub Pages）のホスティング事業者が、IP アドレスなどの接続ログを処理することがあります。</li>
-<li><strong>外部ショップ</strong>：ギフトカード欄には、Eneba、Play-Asia、Amazon などの外部ショップへのリンクが表示されることがあります。リンク先では各ショップのプライバシーポリシーが適用されます。アカウント情報をショップに渡すことはありません。</li>
+<li><strong>外部ショップ</strong>：ギフトカード欄には、Eneba、Kinguin、Amazon などの外部ショップへのリンクが表示されることがあります。リンク先では各ショップのプライバシーポリシーが適用されます。アカウント情報をショップに渡すことはありません。</li>
 </ul>
 <p>上記の場合または法律で求められる場合を除き、個人データを第三者に提供することはありません。</p>
 <h3>広告とアフィリエイトリンク</h3>
@@ -208,10 +247,13 @@
 <li>アカウント情報と同期されたリストは、アカウントを削除するまで保存されます。期限切れのセッションは、その後に誰かがログインした際にシステムが削除します。</li>
 <li><strong>ご自身で削除</strong>：アプリのアカウント画面、またはウェブサイトのアカウントメニューで「アカウントを削除」を選びます。</li>
 <li><strong>メールで依頼</strong>：<a href="mailto:joe760619@icloud.com">joe760619@icloud.com</a> までご連絡ください。ご本人のアカウントであることを確認する場合があります。</li>
-<li>アカウント、メールアドレス、同期されたリスト、すべてのセッション、そのメールアドレスの認証コードの記録は、データベースから直ちに削除され、元に戻せません。データベースサービスの復元用バックアップは、一定期間残ることがあります。</li>
+<li>削除すると、アカウント、メールアドレス、同期されたリスト、すべてのセッション、Apple の認証トークン、アカウントに紐づくすべての端末のプッシュトークンと通知データ、そのメールアドレスの認証コードの記録は、データベースから直ちに削除され、元に戻せません。データベースサービスの復元用バックアップは、一定期間残ることがあります。</li>
+<li>プッシュトークンと通知データは、ログアウトするか、通知をオフにした後にアプリを再び開くか、アカウントを削除するまで保存されます。プッシュトークンが無効になったと Apple から通知された場合にも削除します。</li>
 <li>バーチャルカードの報告は 1 年間保存され、1 年を過ぎると自動的に削除されます。報告はアカウントと紐づいていないため、アカウントを削除しても報告には影響しません。</li>
 <li>「追跡中」のリストと目標価格は端末に残ります。アプリ内で解除するか、アプリを削除すると消去されます。</li>
-<li>Pixdip のアカウントを削除しても、Apple や Google 側の連携は自動的には解除されません。Apple アカウントまたは Google アカウントの設定から Pixdip を削除できます。</li>
+<li><strong>Apple でのログインの許可の取り消し</strong>：Apple でログインしている Pixdip のアカウントを削除すると、Pixdip に与えられたログインの許可の取り消しを Apple に依頼します。その際、Apple での再確認を求められることがあります。通信などの問題で取り消せなかった場合や、確認を省略した場合も、アカウントは削除されます。端末の「設定」の Apple アカウントにある「Appleでサインイン」から Pixdip を削除できます。</li>
+<li><strong>Google の連携</strong>：Pixdip のアカウントを削除しても、Google 側の連携は自動的には解除されません。Google アカウントの設定から Pixdip を削除できます。</li>
+<li>Pixdip のアカウントを削除しても、Pixdip Pro のサブスクリプションは解約されません。Apple アカウントの「サブスクリプション」から別途解約してください。</li>
 </ul>
 <h3>お客様の選択</h3>
 <p>個人データの開示、訂正、削除をメールで依頼できます。</p>
@@ -232,7 +274,7 @@
 <ul>
 <li>Bạn có thể xem giá mà không cần đăng nhập.</li>
 <li>Khi bạn đăng nhập, chúng tôi lưu mã định danh đăng nhập, địa chỉ email, danh sách Muốn mua và Đã mua, cùng phiên đăng nhập.</li>
-<li>Danh sách Theo dõi và giá mục tiêu chỉ nằm trên thiết bị của bạn và không được tải lên.</li>
+<li>Danh sách Theo dõi và giá mục tiêu được lưu trên thiết bị của bạn. Chỉ khi bạn đăng nhập và bật thông báo đẩy, chúng tôi mới gửi các trò chơi và giá mục tiêu cần cho cảnh báo lên máy chủ.</li>
 <li>Chúng tôi không bán dữ liệu của bạn. Hiện không có SDK quảng cáo, theo dõi hay phân tích.</li>
 </ul>
 </div>
@@ -241,6 +283,7 @@
 <li><strong>Đăng nhập bằng Apple hoặc Google:</strong> chúng tôi lưu mã định danh người dùng và địa chỉ email do Apple hoặc Google cung cấp. Với Apple, bạn có thể ẩn email; khi đó chúng tôi nhận được địa chỉ chuyển tiếp.</li>
 <li>Mã thông báo đăng nhập của Google có thể chứa tên và ảnh hồ sơ, nhưng chúng tôi không sử dụng hay lưu trữ. Chúng tôi không bao giờ nhận được mật khẩu Apple hoặc Google của bạn.</li>
 <li><strong>Đăng nhập bằng mã gửi qua email</strong> (chỉ trên trang web, chỉ áp dụng khi được bật): chúng tôi lưu địa chỉ email bạn nhập. Mã và địa chỉ IP của bạn chỉ được lưu dưới dạng giá trị băm, để kiểm tra mã và ngăn lạm dụng. Tác vụ hằng ngày sẽ xóa các bản ghi này khoảng một ngày sau khi mã hết hạn.</li>
+<li><strong>Mã ủy quyền của Apple:</strong> khi bạn đăng nhập bằng Apple trong ứng dụng, chúng tôi lưu mã ủy quyền (refresh token) do Apple cung cấp dưới dạng mã hóa (AES-GCM), chỉ để thu hồi quyền Đăng nhập bằng Apple khi bạn xóa tài khoản.</li>
 <li><strong>Thông tin tài khoản:</strong> mã tài khoản do chúng tôi tạo, phương thức đăng nhập và thời điểm tạo.</li>
 <li><strong>Phiên đăng nhập:</strong> khi đăng nhập, một mã phiên có hiệu lực 30 ngày được tạo. Cơ sở dữ liệu chỉ lưu giá trị băm và thời điểm hết hạn của mã.</li>
 </ul>
@@ -250,24 +293,34 @@
 <p>Bạn có thể báo cáo một thẻ ảo có thanh toán được ở một khu vực hay không mà không cần đăng nhập. Chúng tôi lưu khu vực, tên thẻ, kết quả, ghi chú không bắt buộc, thời điểm báo cáo và giá trị băm của mã thiết bị ngẫu nhiên. Mã này do ứng dụng hoặc trang web tạo ngẫu nhiên, chỉ dùng để giới hạn số lần báo cáo và không gắn với tài khoản của bạn. Tên thẻ, số lần thành công và thất bại cùng thời điểm báo cáo gần nhất được hiển thị công khai. Không nhập số thẻ hoặc thông tin cá nhân.</p>
 <h3>Dữ liệu lưu trên thiết bị của bạn</h3>
 <ul>
-<li><strong>Ứng dụng:</strong> mã phiên và thông tin tài khoản (mã tài khoản, phương thức đăng nhập, email, thời điểm tạo) được lưu trong Keychain của iOS. Danh sách Muốn mua, Đã mua, Theo dõi, giá mục tiêu, các thay đổi chưa đồng bộ, loại tiền hiển thị và mã thiết bị ngẫu nhiên được lưu trong bộ nhớ cục bộ của ứng dụng. Tiện ích trên Màn hình chính cũng đọc danh sách Muốn mua.</li>
+<li><strong>Ứng dụng:</strong> mã phiên và thông tin tài khoản (mã tài khoản, phương thức đăng nhập, email, thời điểm tạo) được lưu trong Keychain của iOS. Danh sách Muốn mua, Đã mua, Theo dõi, giá mục tiêu, các thay đổi chưa đồng bộ, loại tiền hiển thị, cài đặt ngôn ngữ trò chơi, trạng thái gói Pixdip Pro và mã thiết bị ngẫu nhiên được lưu trong bộ nhớ cục bộ của ứng dụng. Tiện ích trên Màn hình chính cũng đọc danh sách Muốn mua.</li>
 <li><strong>Trang web:</strong> mã phiên và thông tin tài khoản, bộ nhớ đệm thông tin trò chơi và mã thiết bị ngẫu nhiên được lưu trong bộ nhớ cục bộ của trình duyệt. Cài đặt ngôn ngữ, loại tiền và giao diện sáng/tối được lưu trong cookie. Các cookie này không dùng để theo dõi.</li>
-<li>Khi đăng xuất, mã phiên bị xóa khỏi thiết bị. Ứng dụng cũng xóa danh sách Muốn mua và Đã mua khỏi thiết bị.</li>
+<li>Khi đăng xuất, mã phiên bị xóa khỏi thiết bị. Ứng dụng cũng xóa danh sách Muốn mua và Đã mua khỏi thiết bị, đồng thời yêu cầu máy chủ xóa mã thông báo đẩy và dữ liệu cảnh báo của thiết bị này.</li>
 </ul>
 <h3>Cảnh báo giá</h3>
-<p>Giá mục tiêu chỉ lưu trên thiết bị của bạn và ứng dụng sẽ cho biết đã đạt hay chưa. Hiện chưa có thông báo đẩy và chúng tôi không thu thập mã thiết bị dùng cho thông báo đẩy. Đồng hồ đếm ngược khuyến mãi mà bạn bật (Hoạt động trực tiếp) được hiển thị ngay trên thiết bị.</p>
+<p>Giá mục tiêu được lưu trên thiết bị của bạn và ứng dụng sẽ cho biết đã đạt hay chưa.</p>
+<ul>
+<li><strong>Thông báo đẩy:</strong> bạn có thể chọn bật thông báo đẩy để được báo khi trò chơi đạt giá mục tiêu. Thông báo đẩy yêu cầu đăng nhập; khi bạn chưa đăng nhập, ứng dụng không tải lên dữ liệu thông báo đẩy.</li>
+<li><strong>Dữ liệu lưu trên máy chủ:</strong> sau khi bạn đăng nhập và bật thông báo đẩy, chúng tôi lưu mã thông báo đẩy (push token) của thiết bị này, ngôn ngữ dùng cho thông báo, các giá mục tiêu bạn đặt (mã trò chơi, khu vực áp dụng và giá mục tiêu), cùng trạng thái các cảnh báo đã gửi để tránh thông báo trùng lặp. Dữ liệu này được gắn với tài khoản của bạn và chỉ dùng để gửi cảnh báo giá mục tiêu.</li>
+<li>Thông báo được gửi qua Dịch vụ thông báo đẩy của Apple (APNs). Apple xử lý dữ liệu cần thiết để gửi thông báo, gồm mã thông báo đẩy và nội dung thông báo (như tên trò chơi, khu vực và giá). Chúng tôi không dùng dữ liệu thông báo đẩy cho quảng cáo hay theo dõi.</li>
+<li><strong>Tắt thông báo:</strong> bạn có thể tắt thông báo bất cứ lúc nào trong Cài đặt › Thông báo › Pixdip trên thiết bị. Lần tới khi bạn mở ứng dụng trong trạng thái đã đăng nhập, ứng dụng sẽ yêu cầu máy chủ xóa mã thông báo đẩy và dữ liệu cảnh báo của thiết bị này. Bạn cũng có thể xóa từng giá mục tiêu trong ứng dụng.</li>
+<li><strong>Đăng xuất:</strong> khi bạn đăng xuất, trước tiên ứng dụng yêu cầu máy chủ xóa mã thông báo đẩy và dữ liệu cảnh báo của thiết bị này. Nếu lúc đó không có kết nối, dữ liệu có thể vẫn còn trên máy chủ. Bạn có thể đăng nhập rồi đăng xuất lại khi có mạng, hoặc gửi email yêu cầu chúng tôi xóa.</li>
+<li>Đồng hồ đếm ngược khuyến mãi mà bạn bật (Hoạt động trực tiếp) được hiển thị ngay trên thiết bị.</li>
+</ul>
+<h3>Gói đăng ký Pixdip Pro</h3>
+<p>Apple xử lý thanh toán cho Pixdip Pro thông qua Mua trong ứng dụng. Apple cung cấp thông tin về sản phẩm đăng ký, trạng thái giao dịch, thời gian dùng thử và ngày hết hạn; ứng dụng dùng thông tin này để mở khóa tính năng Pro và khôi phục giao dịch mua. Chúng tôi không nhận được số thẻ hay thông tin thanh toán khác của bạn. Chính sách quyền riêng tư của Apple cũng áp dụng cho gói đăng ký và việc hoàn tiền.</p>
 <h3>Dữ liệu kết nối và nhật ký</h3>
 <p>Khi bạn dùng dịch vụ, máy chủ và nhà cung cấp mạng xử lý dữ liệu kết nối cần thiết, như địa chỉ IP, địa chỉ được yêu cầu (có thể chứa từ khóa tìm kiếm) và thời gian, để cung cấp dịch vụ, khắc phục sự cố và giữ an toàn.</p>
 <h3>Cách chúng tôi sử dụng dữ liệu</h3>
-<p>Chúng tôi chỉ dùng dữ liệu để đăng nhập và nhận diện tài khoản, đồng bộ danh sách, hiển thị thống kê báo cáo thẻ ảo, ngăn lạm dụng, duy trì dịch vụ và trả lời thư của bạn. Dữ liệu người dùng nhận từ Google chỉ dùng cho việc đăng nhập và các tính năng tài khoản, không dùng cho quảng cáo và không được bán.</p>
+<p>Chúng tôi chỉ dùng dữ liệu để đăng nhập và nhận diện tài khoản, đồng bộ danh sách, gửi thông báo đẩy mà bạn bật, cung cấp và khôi phục gói Pixdip Pro, hiển thị thống kê báo cáo thẻ ảo, ngăn lạm dụng, duy trì dịch vụ và trả lời thư của bạn. Dữ liệu người dùng nhận từ Google chỉ dùng cho việc đăng nhập và các tính năng tài khoản, không dùng cho quảng cáo và không được bán.</p>
 <h3>Nơi lưu trữ và bên thứ ba</h3>
 <ul>
 <li><strong>Cloudflare:</strong> hệ thống máy chủ và cơ sở dữ liệu chạy trên Cloudflare (Workers và D1). Dữ liệu có thể được xử lý bên ngoài quốc gia của bạn.</li>
-<li><strong>Apple và Google:</strong> xử lý việc đăng nhập khi bạn chọn dùng tài khoản của họ. Trang web tải mã đăng nhập của Apple hoặc Google khi bạn mở cửa sổ đăng nhập.</li>
+<li><strong>Apple và Google:</strong> xử lý việc đăng nhập khi bạn chọn dùng tài khoản của họ. Apple cũng xử lý thanh toán gói Pixdip Pro và gửi thông báo đẩy. Trang web tải mã đăng nhập của Apple hoặc Google khi bạn mở cửa sổ đăng nhập.</li>
 <li><strong>Resend:</strong> khi tính năng đăng nhập bằng mã qua email được bật, dịch vụ này gửi mã và nhận địa chỉ email cùng nội dung thư.</li>
 <li><strong>Máy chủ hình ảnh của Nintendo:</strong> ứng dụng tải ảnh bìa trò chơi trực tiếp từ đó nên họ nhận được dữ liệu kết nối như địa chỉ IP. Trên trang web, máy chủ của chúng tôi tải ảnh thay bạn.</li>
 <li><strong>Dịch vụ lưu trữ trang web:</strong> nhà cung cấp lưu trữ trang web Pixdip và trang thông tin này (GitHub Pages) có thể xử lý nhật ký kết nối như địa chỉ IP.</li>
-<li><strong>Cửa hàng bên ngoài:</strong> mục thẻ quà tặng có thể có liên kết đến các cửa hàng như Eneba, Play-Asia và Amazon. Khi bạn mở liên kết, chính sách quyền riêng tư của họ sẽ áp dụng. Chúng tôi không cung cấp dữ liệu tài khoản của bạn cho họ.</li>
+<li><strong>Cửa hàng bên ngoài:</strong> mục thẻ quà tặng có thể có liên kết đến các cửa hàng như Eneba, Kinguin và Amazon. Khi bạn mở liên kết, chính sách quyền riêng tư của họ sẽ áp dụng. Chúng tôi không cung cấp dữ liệu tài khoản của bạn cho họ.</li>
 </ul>
 <p>Ngoài các trường hợp trên hoặc khi pháp luật yêu cầu, chúng tôi không chia sẻ dữ liệu cá nhân của bạn.</p>
 <h3>Quảng cáo và liên kết tiếp thị</h3>
@@ -277,10 +330,13 @@
 <li>Dữ liệu tài khoản và danh sách đã đồng bộ được giữ cho đến khi bạn xóa tài khoản. Phiên hết hạn được hệ thống xóa khi sau đó có người đăng nhập.</li>
 <li><strong>Tự xóa:</strong> chọn “Xóa tài khoản” ở trang tài khoản trong ứng dụng hoặc trong menu tài khoản của trang web.</li>
 <li><strong>Yêu cầu qua email:</strong> gửi thư đến <a href="mailto:joe760619@icloud.com">joe760619@icloud.com</a>. Chúng tôi có thể cần xác nhận tài khoản là của bạn.</li>
-<li>Tài khoản, địa chỉ email, danh sách đã đồng bộ, mọi phiên đăng nhập và bản ghi mã của email đó sẽ bị xóa ngay khỏi cơ sở dữ liệu và không thể khôi phục. Bản sao lưu phục hồi của dịch vụ cơ sở dữ liệu có thể còn được giữ trong thời gian giới hạn.</li>
+<li>Khi xóa, tài khoản, địa chỉ email, danh sách đã đồng bộ, mọi phiên đăng nhập, mã ủy quyền của Apple, mã thông báo đẩy và dữ liệu cảnh báo của mọi thiết bị thuộc tài khoản, cùng bản ghi mã của email đó sẽ bị xóa ngay khỏi cơ sở dữ liệu và không thể khôi phục. Bản sao lưu phục hồi của dịch vụ cơ sở dữ liệu có thể còn được giữ trong thời gian giới hạn.</li>
+<li>Mã thông báo đẩy và dữ liệu cảnh báo được giữ cho đến khi bạn đăng xuất, mở lại ứng dụng sau khi tắt thông báo, hoặc xóa tài khoản. Chúng tôi cũng xóa khi Apple báo rằng mã thông báo đẩy không còn hiệu lực.</li>
 <li>Báo cáo thẻ ảo được lưu giữ trong một năm và sẽ tự động bị xóa sau một năm. Báo cáo không gắn với tài khoản, nên việc xóa tài khoản không ảnh hưởng đến các báo cáo này.</li>
 <li>Danh sách Theo dõi và giá mục tiêu vẫn nằm trên thiết bị. Bạn có thể gỡ trong ứng dụng hoặc xóa ứng dụng để xóa chúng.</li>
-<li>Xóa tài khoản Pixdip không tự động thu hồi quyền truy cập ở phía Apple hoặc Google. Bạn có thể gỡ Pixdip trong phần cài đặt Tài khoản Apple hoặc Tài khoản Google.</li>
+<li><strong>Thu hồi quyền Đăng nhập bằng Apple:</strong> khi bạn xóa tài khoản Pixdip dùng Đăng nhập bằng Apple, chúng tôi yêu cầu Apple thu hồi quyền bạn đã cấp cho Pixdip. Bạn có thể được yêu cầu xác nhận lại với Apple. Nếu không thu hồi được do lỗi mạng hoặc lý do khác, hoặc nếu bạn bỏ qua bước xác nhận, tài khoản vẫn bị xóa. Bạn có thể gỡ Pixdip trong mục Đăng nhập bằng Apple, thuộc Tài khoản Apple trong phần Cài đặt của thiết bị.</li>
+<li><strong>Quyền truy cập của Google:</strong> xóa tài khoản Pixdip không tự động gỡ liên kết ở phía Google. Bạn có thể gỡ Pixdip trong phần cài đặt Tài khoản Google.</li>
+<li>Xóa tài khoản Pixdip không hủy gói đăng ký Pixdip Pro. Hãy hủy riêng trong mục “Đăng ký” của Tài khoản Apple.</li>
 </ul>
 <h3>Lựa chọn của bạn</h3>
 <p>Bạn có thể gửi email để yêu cầu xem, chỉnh sửa hoặc xóa dữ liệu cá nhân của mình.</p>
